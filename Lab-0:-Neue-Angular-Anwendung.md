@@ -1,4 +1,4 @@
-# Labor
+# Lab
 
 Als erstes brauchen wir ein neues Angular-Projekt.
 

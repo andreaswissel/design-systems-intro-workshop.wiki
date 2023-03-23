@@ -324,3 +324,255 @@ In Storybook, you should now see the inputs organized in a grid.
 - [x] the `FormGroupComponent` should be visible and contain two inputs.
 
 _Hint: if you got lost, you can always check out the corresponding branch for the lab. need the solution, you can reset it by typing executing `git reset --hard origin/lab-6`_
+
+## Model solution
+
+<details>
+<summary>Input HTML</summary>
+<div>
+
+`src/input/input.component.html`
+
+```html
+<label for="id">{{ label }}</label>
+<input [type]="type" [placeholder]="placeholder" [id]="id" />
+```
+
+</div>
+</details>
+
+<details>
+<summary>Input SCSS</summary>
+<div>
+
+`src/input/input.component.scss`
+
+```scss
+:host {
+  display: flex;
+  flex-direction: column;
+  font-family: "SF Pro Display", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+label {
+  font-weight: 600;
+  color: #041c31;
+  margin-bottom: 8px;
+}
+
+input {
+  border: 1px solid #e4e8f3;
+  box-sizing: border-box;
+  border-radius: 10px;
+  padding: 12px;
+  outline: none;
+}
+
+::placeholder {
+  color: #9ba1b4;
+  opacity: 1;
+}
+```
+
+</div>
+</details>
+
+<details>
+<summary>Input TS</summary>
+<div>
+
+`src/input/input.component.ts`
+
+```ts
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-input',
+  templateUrl: './input.component.html',
+  styleUrls: ['./input.component.scss'],
+})
+export class InputComponent {
+  @Input() type: 'text' | 'email' | 'password' = 'text';
+  @Input() label: string = 'Input Label';
+  @Input() placeholder: string = 'Input Placeholder';
+
+  id: string;
+
+  constructor() {
+    this.id = crypto.randomUUID();
+  }
+}
+```
+
+</div>
+</details>
+
+<details>
+<summary>Input Stories TS</summary>
+<div>
+
+`src/input/input.stories.ts`
+
+```ts
+import { Story } from '@storybook/angular';
+import { InputComponent } from './input.component';
+
+export default {
+  title: 'Components/Input',
+  component: InputComponent,
+};
+
+const Template: Story<InputComponent> = (args: InputComponent) => ({
+  props: args,
+});
+
+export const DefaultInput = Template.bind({});
+
+DefaultInput.args = {
+  label: 'My Label',
+  placeholder: 'My Placeholder',
+};
+
+DefaultInput.argTypes = {
+  label: {
+    name: 'Label',
+  },
+  placeholder: {
+    name: 'Placeholder',
+  },
+  type: {
+    name: 'Input type',
+    control: { type: 'select', options: ['text', 'password'] },
+  },
+};
+```
+
+</div>
+</details>
+
+
+<details>
+<summary>Form Group HTML</summary>
+<div>
+
+`src/form-group/form-group.component.html`
+
+```html
+<legend>{{ heading }}</legend>
+<div
+  class="form-group"
+  [ngStyle]="{ 'grid-template-columns': columnsTemplate }"
+>
+  <ng-content></ng-content>
+</div>
+```
+
+</div>
+</details>
+
+<details>
+<summary>Form Group SCSS</summary>
+<div>
+
+`src/form-group/form-group.component.scss`
+
+```scss
+legend {
+  font-family: "SF Pro Display", Helvetica, Arial, sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 21px;
+
+  color: #000000;
+
+  margin-bottom: 24px;
+}
+
+.form-group {
+  display: grid;
+  grid-column-gap: 24px;
+  grid-row-gap: 24px;
+}
+```
+
+</div>
+</details>
+
+<details>
+<summary>Form Group TS</summary>
+<div>
+
+`src/form-group/form-group.component.ts`
+
+```ts
+import { Component, Input, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'app-form-group',
+  templateUrl: './form-group.component.html',
+  styleUrls: ['./form-group.component.scss'],
+})
+export class FormGroupComponent implements OnInit {
+  @Input() heading: string = 'Form Group Heading';
+  @Input() columns = 2;
+
+  constructor() {}
+
+  ngOnInit(): void {}
+
+  public get columnsTemplate(): string {
+    return `repeat(${this.columns}, 1fr)`;
+  }
+}
+```
+
+</div>
+</details>
+
+<details>
+<summary>Form Group Stories TS</summary>
+<div>
+
+`src/form-group/form-group.stories.ts`
+
+```ts
+import { FormGroupComponent } from './form-group.component';
+import { moduleMetadata, Story } from '@storybook/angular';
+import { InputModule } from '../input/input.module';
+import { FormGroupModule } from './form-group.module';
+import { DefaultInput } from '../input/input.stories';
+
+const Template: Story<FormGroupComponent> = (args) => ({
+  props: args,
+  template: `
+      <app-form-group [columns]="columns" [heading]="heading">
+        <app-input [label]="label" [placeholder]="placeholder"></app-input>
+        <app-input [label]="label" [placeholder]="placeholder" type="password"></app-input>
+      </app-form-group>
+  `,
+});
+
+export default {
+  title: 'Components/FormGroup',
+  component: FormGroupComponent,
+  decorators: [
+    moduleMetadata({
+      imports: [InputModule, FormGroupModule],
+    }),
+  ],
+};
+
+export const DefaultFormGroup = Template.bind({});
+
+DefaultFormGroup.args = {
+  heading: 'This is a heading',
+  columns: 2,
+  ...DefaultInput.args,
+};
+```
+
+</div>
+</details>

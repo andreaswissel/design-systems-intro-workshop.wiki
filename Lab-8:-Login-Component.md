@@ -13,9 +13,9 @@ This is the background layer of our `LoginComponent`. It should contain a headin
 
 This component composes the components we've built before, to make up the login layout and dispatch the `login()` action, once the button is pressed.
 
-- [x] Use the `FormLayoutComponent` to display and layout the inputs in the `LoginComponent`
+- [x] Use the `FormGroupComponent` to display and layout the inputs in the `LoginComponent`
 
-We've done this once before - see the `FormLayoutComponent` stories for reference!
+Hint: We've done this once before - see the `FormGroupComponent` stories for reference!
 
 [[lab-11-login.png]]
 
@@ -23,7 +23,7 @@ We've done this once before - see the `FormLayoutComponent` stories for referenc
 
 This would be done through `ControlValueAccessor` in a real project. For simplicity's sake, we're just passing around the native `input`'s value.
 
-For that, we need to make a few adjustments to our `InputComponent` and `FormElementComponent`:
+For that, we need to make a few adjustments to our `InputComponent`:
 
 1. Read the value from the native input
 
@@ -55,38 +55,6 @@ export class InputComponent implements OnInit {
 
 +  get text(): string {
 +    return this.input.nativeElement.value;
-+  }
-}
-```
-
-2. Access the InputComponent value in the FormElementComponent
-
-`src/app/form-element/form-element.component.ts`
-
-```diff
-export class FormElementComponent implements OnInit, InputApi {
-  uuid: string;
-  inputValue = '';
-
-+  @ViewChild(InputComponent, { static: false }) input!: InputComponent;
-
-  @Input() type: InputType = InputType.text;
-  @Input() placeholder?: string;
-  @Input()
-  set value(val: string) {
-    this.inputValue = val.length > 0 ? val : '';
-  }
-  @Input() label = 'Input Label';
-
-  constructor() {
-    // @ts-ignore
-    this.uuid = crypto.randomUUID();
-  }
-
-  ngOnInit(): void {}
-
-+  get text(): string {
-+    return this.input.text;
 +  }
 }
 ```
@@ -230,10 +198,6 @@ See [the ControlValueAccessor docs](https://angular.io/api/forms/ControlValueAcc
 `src/app/card/card.component.scss`
 
 ```scss
-@import "../../styles/colors";
-@import "../../styles/effects";
-@import "../../styles/typo";
-
 :host {
   background-color: $white;
   border: 1px solid $gray-100;
@@ -359,36 +323,25 @@ export class CardModule {}
 `src/app/input/input.component.ts`
 
 ```diff
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
-export enum InputType {
-  button = 'button',
-  checkbox = 'checkbox',
-  color = 'color',
-  date = 'date',
-  datetimelocal = 'datetime-local',
-...
-```
+@Component({
+  selector: 'app-input',
+  templateUrl: './input.component.html',
+  styleUrls: ['./input.component.scss'],
+})
+export class InputComponent {
+  @Input() type: 'text' | 'email' | 'password' = 'text';
+  @Input() label: string = 'Input Label';
+  @Input() placeholder: string = 'Input Placeholder';
 
-```diff
-export class InputComponent implements OnInit {
-  @Input() inputType: InputType = InputType.text;
-  @Input() placeholder = 'Input Placeholder';
-  @Input() value = '';
-  @Input() id?: string;
+  id: string;
 
-  @ViewChild('input', { static: false }) input!: ElementRef<HTMLInputElement>;
-
-  constructor() {}
-
-  ngOnInit(): void {}
-
-  get text(): string {
-    return this.input.nativeElement.value;
+  constructor() {
+    this.id = crypto.randomUUID();
   }
 }
 ```
-
 </div>
 </details>
 
@@ -400,20 +353,20 @@ export class InputComponent implements OnInit {
 
 ```html
 <app-card [title]="'Login'">
-  <app-form-layout [columns]="1">
-    <app-form-element
-      [inputType]="'text'"
+  <app-form-group [columns]="1">
+    <app-input
+      [type]="'text'"
       [label]="'Username'"
       [placeholder]="'jane.doe@gmail.com'"
       #user
-    ></app-form-element>
-    <app-form-element
-      [inputType]="'password'"
+    ></app-input>
+    <app-input
+      [type]="'password'"
       [label]="'Password'"
       [placeholder]="'secure123'"
       #pw
-    ></app-form-element>
-  </app-form-layout>
+    ></app-input>
+  </app-form-group>
   <app-button
     [label]="'Submit'"
     (click)="login(user.text, pw.text)"
@@ -466,7 +419,6 @@ export class LoginComponent implements OnInit {
       .subscribe((result) => console.log(result));
   }
 }
-
 ```
 
 </div>

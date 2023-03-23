@@ -173,6 +173,33 @@ describe('The ButtonComponent', () => {
 
 ```
 
+Hint: You need to exclude `*.cy.ts` files from Storybook. You can do that by editing the `.storybook/tsconfig.json`-file:
+
+```diff
+{
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "allowSyntheticDefaultImports": true
+  },
+  "exclude": [
+    "../src/test.ts",
+    "../src/**/*.spec.ts",
++   "../src/**/*.cy.ts",
+    "../projects/**/*.spec.ts"
+  ],
+  "include": [
+    "../src/**/*",
+    "../projects/**/*"
+  ],
+  "files": [
+    "./typings.d.ts"
+  ]
+}
+```
+
 ## Self check
 
 - [x] The Cypress app should open up when running `ng e2e`

@@ -199,7 +199,7 @@ describe("The ButtonComponent", () => {
 </details>
 
 <details>
-<summary>Button Component Test File</summary>
+<summary>Button component test file</summary>
 <div>
 
 `src/button/button.cy.ts`
